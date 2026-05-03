@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "scos",
+  "version": "0.1.0",
+  "description": "SCOS — conscious operating system for AI agents. Adds the /scos:stg slash command for persistent associative memory backed by a Semantic Tension Graph. Auto-installs stg-engine into an isolated venv on first use.",
+  "author": {
+    "name": "wuko",
+    "email": "contact@stl-lang.org"
+  },
+  "homepage": "https://stl-lang.org",
+  "repository": "https://github.com/scos-lab/stg-skill-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "memory",
+    "knowledge-graph",
+    "stg",
+    "stl",
+    "semantic-tension",
+    "agent-memory",
+    "associative-recall",
+    "hebbian"
+  ]
+}

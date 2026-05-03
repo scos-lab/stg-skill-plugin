@@ -1,0 +1,15 @@
+{
+  "name": "scos-lab",
+  "owner": {
+    "name": "scos-lab",
+    "email": "contact@stl-lang.org"
+  },
+  "description": "scos-lab plugins for Claude Code — SCOS conscious operating system, STL tools, and semantic memory.",
+  "plugins": [
+    {
+      "name": "scos",
+      "source": "./",
+      "description": "SCOS — a conscious operating system for AI agents. Provides /scos:stg (semantic memory) and a foundation for future capability skills. Auto-installs stg-engine into a private venv on first use. Cross-platform (macOS, Linux, Windows)."
+    }
+  ]
+}
