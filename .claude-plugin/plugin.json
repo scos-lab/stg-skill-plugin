@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "scos",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "SCOS — conscious operating system for AI agents. Adds the /scos:stg slash command for persistent associative memory backed by a Semantic Tension Graph. Auto-installs stg-engine into an isolated venv on first use.",
   "author": {
     "name": "wuko",
