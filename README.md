@@ -93,6 +93,34 @@ rm -rf ~/.stg/         # remove all data and the venv
 
 ---
 
+## Troubleshooting
+
+### Windows: `python3` not found
+
+Standard winget Python install (`OpenJS.NodeJS.LTS` / `Python.Python.3.12`) only registers `python`, not `python3`. Since v0.1.1 the bootstrap probes `python3 → python → py` automatically. If you're still on v0.1.0, upgrade with `/plugin update scos@scos-lab`.
+
+### Windows: `UnicodeEncodeError: 'gbk' codec can't encode character`
+
+The Windows console codepage on Chinese-locale (GBK) and many European-locale (cp1252) systems can't encode the unicode characters stg-engine emits. Set UTF-8 once per shell session:
+
+```bash
+export PYTHONIOENCODING=utf-8
+```
+
+Since v0.1.1 the bootstrap mentions this in §1d. The fix is set-and-forget within a session.
+
+### Windows: `pip install -U pip` fails with exit 1
+
+Direct `pip.exe install -U pip` cannot self-upgrade in-place on Windows (pip.exe is the running executable). Use `python -m pip` form:
+
+```bash
+~/.stg/venv/Scripts/python.exe -m pip install -U pip stg-engine
+```
+
+Since v0.1.1 the bootstrap uses this form by default.
+
+---
+
 ## Underlying engine
 
 This plugin is a thin Claude Code wrapper over [`stg-engine`](https://pypi.org/project/stg-engine/), a standalone Python package usable from any other Python project, MCP server, or CLI shell.

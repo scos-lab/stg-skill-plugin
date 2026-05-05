@@ -32,18 +32,25 @@ Skills run inside Claude Code's Bash tool which works on macOS, Linux, and Windo
 
 ### 1a. Detect existing install
 
+Locate a Python launcher. `python3` is standard on macOS/Linux. Windows installs from winget usually only ship `python` (no `python3` alias); installs from python.org also ship the `py` launcher.
+
 ```bash
-python3 -c "
+PY=$(command -v python3 2>/dev/null || command -v python 2>/dev/null || command -v py 2>/dev/null) || {
+  echo "ERROR: Python 3.10+ not found on PATH. Install it before continuing."
+  exit 1
+}
+
+"$PY" -c "
 import os, sys
 venv = os.path.expanduser('~/.stg/venv')
 sub = 'Scripts' if sys.platform == 'win32' else 'bin'
 exe = 'stg.exe' if sys.platform == 'win32' else 'stg'
 stg = os.path.join(venv, sub, exe)
 print(stg if os.path.exists(stg) else 'NOT_INSTALLED')
-" 2>/dev/null || python -c "..."   # Windows fallback if python3 alias missing
+"
 ```
 
-- **Returns absolute path → CACHE THIS as `<STG>` for the rest of the conversation. Skip §1b.**
+- **Returns absolute path → CACHE THIS as `<STG>` for the rest of the conversation. Skip §1b. Then go to §1d (Windows only).**
 - Returns `NOT_INSTALLED` → proceed to §1b.
 
 ### 1b. Install (only if §1a returned `NOT_INSTALLED`)
@@ -52,18 +59,23 @@ Tell the user:
 
 > STG isn't installed yet on this machine. I'll create a private virtualenv at `~/.stg/venv/` and `pip install stg-engine` (~5 MB, takes ~10 seconds). Nothing outside `~/.stg/` will be touched. OK?
 
-Wait for confirmation. Then:
+Wait for confirmation. Then (using `$PY` from §1a):
 
 ```bash
-# Create venv (works on Mac/Linux/Windows — Python's venv module is cross-platform)
-python3 -m venv ~/.stg/venv  ||  py -m venv ~/.stg/venv  ||  python -m venv ~/.stg/venv
+# Create venv — Python's venv module is cross-platform
+"$PY" -m venv ~/.stg/venv
 
-# Install stg-engine into the venv
-# Mac / Linux:
-~/.stg/venv/bin/pip install -U pip stg-engine
-
-# Windows (run only one of these):
-~/.stg/venv/Scripts/pip.exe install -U pip stg-engine
+# Install stg-engine into the venv.
+# Use `python -m pip` (NOT direct pip / pip.exe): on Windows, pip.exe cannot
+# self-upgrade in-place because it's the running executable. python -m pip
+# works on every platform.
+if [ -x ~/.stg/venv/Scripts/python.exe ]; then
+  # Windows
+  ~/.stg/venv/Scripts/python.exe -m pip install -U pip stg-engine
+else
+  # macOS / Linux
+  ~/.stg/venv/bin/python -m pip install -U pip stg-engine
+fi
 ```
 
 Re-run §1a to get the absolute path → cache as `<STG>`.
@@ -75,6 +87,16 @@ stg-engine isolates memory per "agent" under `~/.stg/<agent-name>/memory.stg`. D
 ```bash
 <STG> config set default-agent <name>     # e.g. "alice", "research", "work"
 ```
+
+### 1d. Windows console encoding (Windows only — run once per session)
+
+The default Windows console codepage (GBK / cp1252) cannot encode the unicode characters that stg-engine emits (⛔ ✓ → etc.), causing `UnicodeEncodeError: 'gbk' codec can't encode character`. Force UTF-8 for the shell session:
+
+```bash
+export PYTHONIOENCODING=utf-8
+```
+
+Run this once per session before any `<STG>` call. macOS and Linux don't need it.
 
 ---
 
