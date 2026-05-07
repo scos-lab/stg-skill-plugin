@@ -1,8 +1,11 @@
 # SCOS for Claude Code
 
-Adds a `/scos:stg` slash command to **Claude Code** that operates a **Semantic Tension Graph** — persistent associative memory for AI agents.
+Adds two slash commands to **Claude Code**:
 
-On first use, this plugin auto-installs the [`stg-engine`](https://pypi.org/project/stg-engine/) PyPI package into a private virtualenv at `~/.stg/venv/`. Nothing outside `~/.stg/` is touched. No PATH modifications. No dotfile edits. Cleanly removable.
+- `/scos:stg` — operate a **Semantic Tension Graph** (persistent associative memory for AI agents)
+- `/scos:learn` — write a permanent STL/STG awareness block into the host agent's memory file (CLAUDE.md / GEMINI.md / AGENTS.md), so any agent immediately knows it has STG memory available
+
+On first use of `/scos:stg`, this plugin auto-installs the [`stg-engine`](https://pypi.org/project/stg-engine/) PyPI package into a private virtualenv at `~/.stg/venv/`. Nothing outside `~/.stg/` is touched. No PATH modifications. No dotfile edits. Cleanly removable.
 
 ---
 
@@ -59,6 +62,27 @@ The first call triggers a one-time bootstrap — Claude will ask permission, the
 ```
 
 The full command catalog (~70 commands) is shown by `/scos:stg guide`.
+
+---
+
+## /scos:learn — onboard any agent in one command
+
+```
+/scos:learn                # write awareness block to detected memory file
+/scos:learn --show         # preview the content + target path, don't write
+/scos:learn --remove       # cleanly remove a previously injected block
+/scos:learn --force <path> # write to a custom memory file path
+```
+
+`/scos:learn` solves a real problem: installing `/scos:stg` gives an agent the *tool* but doesn't tell the agent it has STG memory available. A fresh session might never invoke it. `/scos:learn` writes a ~2 KB awareness block — STL syntax, edge usage modes, common moments to reach for STG, command catalog — directly into the agent's memory file (e.g. `~/.claude/CLAUDE.md`). The block persists across sessions, machines, and Claude Code restarts.
+
+**Detection order:** `~/.claude/CLAUDE.md` → `~/.gemini/GEMINI.md` → `~/.codex/AGENTS.md` → `~/AGENTS.md` → prompt for path.
+
+**Idempotent:** versioned marker (`<!-- scos-learn-v1:start --> ... <!-- scos-learn-v1:end -->`). Re-running replaces in place. Never duplicates.
+
+**Cross-agent:** runs unchanged on Claude Code, Gemini CLI, Codex, Aider, and any other host that uses one of the standard memory file names.
+
+**Project-level safety:** writes only to *user-level* memory files. Project-level `CLAUDE.md` is git-tracked and is never modified — auto-content there would pollute team commits.
 
 ---
 

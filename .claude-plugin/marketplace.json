@@ -9,7 +9,7 @@
     {
       "name": "scos",
       "source": "./",
-      "description": "SCOS — a conscious operating system for AI agents. Provides /scos:stg (semantic memory) and a foundation for future capability skills. Auto-installs stg-engine into a private venv on first use. Cross-platform (macOS, Linux, Windows)."
+      "description": "SCOS — a conscious operating system for AI agents. Provides /scos:stg (semantic memory backed by stg-engine, auto-installed into a private venv) and /scos:learn (cross-agent onboarding — writes a permanent STL/STG awareness block into CLAUDE.md / GEMINI.md / AGENTS.md so any host agent immediately knows it has STG memory available). Cross-platform (macOS, Linux, Windows)."
     }
   ]
 }

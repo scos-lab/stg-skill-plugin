@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "scos",
-  "version": "0.1.1",
-  "description": "SCOS — conscious operating system for AI agents. Adds the /scos:stg slash command for persistent associative memory backed by a Semantic Tension Graph. Auto-installs stg-engine into an isolated venv on first use.",
+  "version": "0.2.0",
+  "description": "SCOS — conscious operating system for AI agents. Provides /scos:stg (persistent associative memory backed by a Semantic Tension Graph) and /scos:learn (cross-agent onboarding — writes a permanent STL/STG awareness block into the host agent's memory file: CLAUDE.md / GEMINI.md / AGENTS.md). Auto-installs stg-engine into an isolated venv on first use.",
   "author": {
     "name": "wuko",
     "email": "contact@stl-lang.org"
@@ -18,6 +18,8 @@
     "semantic-tension",
     "agent-memory",
     "associative-recall",
-    "hebbian"
+    "hebbian",
+    "onboarding",
+    "cross-agent"
   ]
 }
