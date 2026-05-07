@@ -12,6 +12,24 @@ allowed-tools: Read, Edit, Write, Bash, Glob
 
 ---
 
+## When to run this
+
+| Situation | Command |
+|---|---|
+| Just installed `scos@scos-lab` for the first time | `/scos:learn` |
+| Switched to a new machine (fresh `~/.claude/CLAUDE.md`) | `/scos:learn` |
+| Switched host agent (e.g. Claude Code → Gemini CLI → Codex) | `/scos:learn` |
+| Want to preview the content + target path before writing | `/scos:learn --show` |
+| Want to remove the awareness block (clean uninstall) | `/scos:learn --remove` |
+| Memory file lives somewhere non-standard | `/scos:learn --force <path>` |
+| Already see the marker block in your memory file | skip — re-running is harmless but unnecessary |
+
+**You don't need to run this repeatedly.** The skill is fully idempotent — running it ten times gives the same result as once. The only reason to deliberately re-run is when the protocol version bumps (`v1` → `v2`) and you want the new content. The skill detects older markers and upgrades in place; you'll never end up with two blocks.
+
+**One agent ≠ one machine.** The block lives in the host agent's user-level memory file (`~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`, etc.), so each new (machine × agent) pair needs one run. Two Claude Code installs on the same laptop share `~/.claude/CLAUDE.md` — one run covers both.
+
+---
+
 ## 0. Argument parsing
 
 ```

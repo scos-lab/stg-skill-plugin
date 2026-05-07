@@ -77,6 +77,19 @@ The full command catalog (~70 commands) is shown by `/scos:stg guide`.
 
 `/scos:learn` solves a real problem: installing `/scos:stg` gives an agent the *tool* but doesn't tell the agent it has STG memory available. A fresh session might never invoke it. `/scos:learn` writes a ~2 KB awareness block — STL syntax, edge usage modes, common moments to reach for STG, command catalog — directly into the agent's memory file (e.g. `~/.claude/CLAUDE.md`). The block persists across sessions, machines, and Claude Code restarts.
 
+**When to run it:**
+
+| Situation | Command |
+|---|---|
+| Just installed `scos@scos-lab` for the first time | `/scos:learn` |
+| New machine (fresh `~/.claude/CLAUDE.md`) | `/scos:learn` |
+| Switched host agent (Claude Code → Gemini CLI → Codex) | `/scos:learn` |
+| Preview content + target path without writing | `/scos:learn --show` |
+| Remove the block (clean uninstall) | `/scos:learn --remove` |
+| Memory file is in a non-standard location | `/scos:learn --force <path>` |
+
+You don't need to run this repeatedly — it's idempotent. The only reason to re-run is when the protocol version bumps (`v1` → `v2`) and you want the new content; the skill detects the older marker and upgrades in place.
+
 **Detection order:** `~/.claude/CLAUDE.md` → `~/.gemini/GEMINI.md` → `~/.codex/AGENTS.md` → `~/AGENTS.md` → prompt for path.
 
 **Idempotent:** versioned marker (`<!-- scos-learn-v1:start --> ... <!-- scos-learn-v1:end -->`). Re-running replaces in place. Never duplicates.
