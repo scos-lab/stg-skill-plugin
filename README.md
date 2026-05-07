@@ -1,9 +1,10 @@
 # SCOS for Claude Code
 
-Adds two slash commands to **Claude Code**:
+Adds two slash commands and one event hook to **Claude Code**:
 
 - `/scos:stg` — operate a **Semantic Tension Graph** (persistent associative memory for AI agents)
 - `/scos:learn` — write a permanent STL/STG awareness block into the host agent's memory file (CLAUDE.md / GEMINI.md / AGENTS.md), so any agent immediately knows it has STG memory available
+- **PreCompact hook** — fires when Claude Code's built-in `/compact` runs: persists the STG (telemetry flush, salience decay, prune, save) and rewrites the compaction prompt to produce structured STL edges instead of free-form prose
 
 On first use of `/scos:stg`, this plugin auto-installs the [`stg-engine`](https://pypi.org/project/stg-engine/) PyPI package into a private virtualenv at `~/.stg/venv/`. Nothing outside `~/.stg/` is touched. No PATH modifications. No dotfile edits. Cleanly removable.
 
@@ -83,6 +84,22 @@ The full command catalog (~70 commands) is shown by `/scos:stg guide`.
 **Cross-agent:** runs unchanged on Claude Code, Gemini CLI, Codex, Aider, and any other host that uses one of the standard memory file names.
 
 **Project-level safety:** writes only to *user-level* memory files. Project-level `CLAUDE.md` is git-tracked and is never modified — auto-content there would pollute team commits.
+
+---
+
+## PreCompact hook — turn /compact output into STG edges
+
+Claude Code's built-in `/compact` summarizes the session as free-form text. That summary is OK for skim-reading but useless as input to a knowledge graph: no anchors, no edges, no confidence calibration. This plugin installs a PreCompact hook that does two things every time `/compact` runs:
+
+1. **Runs `stg feedback session-end`** — flushes telemetry, creates Hebbian co-activation edges from the session's propagation traces, decays salience, prunes weak edges, and persists the `.stg` file. So the work the agent did *during* this session is captured in the graph before the conversation context evaporates.
+
+2. **Injects the canonical STL compaction protocol** into the compact prompt — the model is told to extract the session as STL edges with required `confidence`, mandatory meta semantic field (`is_a` / `action` / `role` / `status` / `phase`), and an `stg_candidate=true` flag on edges worth persisting. The output of `/compact` becomes paste-ready into `/scos:stg ingest`.
+
+**Zero configuration.** The hook is registered via the plugin's `hooks/hooks.json` and fires automatically. Always exits 0 (never blocks compaction). Graceful no-op if `~/.stg/venv/` hasn't been bootstrapped yet — protocol still injects so the model uses STL format, but session-end is skipped with a notice on stderr.
+
+**Customization.** The protocol text lives in [`content/compact-protocol-v1.md`](content/compact-protocol-v1.md). To override locally, fork the repo and edit that file — it's loaded verbatim at compact time. Future protocol revisions bump to `v2`, `v3`, etc.
+
+**Hook spec:** [`hooks/hooks.json`](hooks/hooks.json) registers `python3 ${CLAUDE_PLUGIN_ROOT}/hooks/precompact-stg-session-end.py` on the `PreCompact` event with a 35-second timeout (25s for session-end + headroom for protocol injection).
 
 ---
 

@@ -1,0 +1,16 @@
+{
+  "description": "PreCompact: run STG session-end (telemetry flush + salience decay + prune + save) and inject the canonical STL compaction protocol into the compact prompt.",
+  "hooks": {
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/hooks/precompact-stg-session-end.py",
+            "timeout": 35
+          }
+        ]
+      }
+    ]
+  }
+}
