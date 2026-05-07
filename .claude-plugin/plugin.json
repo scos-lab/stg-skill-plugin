@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "scos",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "SCOS — conscious operating system for AI agents. Provides /scos:stg (persistent associative memory backed by a Semantic Tension Graph), /scos:learn (cross-agent onboarding — writes a permanent STL/STG awareness block into CLAUDE.md / GEMINI.md / AGENTS.md), and a PreCompact hook that runs STG session-end and injects an STL-ingest-ready compaction protocol into Claude Code's /compact prompt. Auto-installs stg-engine into an isolated venv on first use.",
   "author": {
     "name": "wuko",
